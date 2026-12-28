@@ -58,16 +58,16 @@ def measure(qdev, n_shots=1024, draw_id=None):
     bitstring_candidates = gen_bitstrings(qdev.n_wires)  # length is 2 to the power of n_wires
     if isinstance(qdev, tq.QuantumDevice):
         # length is 2 to the power of n_wires
-        state_mag = qdev.get_states_1d().abs().detach().cpu().numpy()
+        probs = (qdev.get_states_1d().abs() ** 2).detach().cpu().numpy()
     elif isinstance(qdev, tq.NoiseDevice):
         '''
         Measure the density matrix in the computational basis
         '''
-        state_mag = qdev.get_probs_1d().abs().detach().cpu().numpy()
+        # the diagonal of the density matrix already holds the probabilities
+        probs = qdev.get_probs_1d().abs().detach().cpu().numpy()
     distri_all = []
 
-    for state_mag_one in state_mag:
-        state_prob_one = np.abs(state_mag_one) ** 2
+    for state_prob_one in probs:
         measured = random.choices(
             population=bitstring_candidates,
             weights=state_prob_one,

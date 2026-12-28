@@ -58,6 +58,23 @@ def test_measure():
     print("tq.measure test passed")
 
 
+def test_measure_noise_device():
+    """Without noise, sampling a density matrix should match sampling the state vector."""
+    n_shots = 10000
+    qdev = tq.QuantumDevice(n_wires=2)
+    noise_qdev = tq.NoiseDevice(n_wires=2)
+    for dev in [qdev, noise_qdev]:
+        tq.ry(dev, wires=0, params=0.98)
+        tq.ry(dev, wires=1, params=0.6)
+        tq.cnot(dev, wires=[0, 1])
+
+    expected = qdev.get_states_1d().abs()[0].detach().numpy() ** 2
+    for dev in [qdev, noise_qdev]:
+        counts = tq.measure(dev, n_shots=n_shots)[0]
+        ratios = np.array(list(counts.values())) / n_shots
+        assert np.allclose(ratios, expected, atol=0.03)
+
+
 if __name__ == "__main__":
     import pdb
 
