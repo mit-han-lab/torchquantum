@@ -50,13 +50,13 @@ def parse_hamiltonian_file(filename: str) -> dict:
                 name, method, n_wires = line.split(" ")
                 hamil_info["name"] = name
                 hamil_info["method"] = method
-                hamil_info["n_wires"] = eval(n_wires)
+                hamil_info["n_wires"] = int(n_wires)
             else:
                 info = line.split(" ")
-                hamil["coefficient"] = eval(info[0])
+                hamil["coefficient"] = float(info[0])
                 for observable in info[1:]:
                     assert observable[0].lower() in ["x", "y", "z", "i"]
-                    hamil["wires"].append(int(eval(observable[1:])))
+                    hamil["wires"].append(int(observable[1:]))
                     hamil["observables"].append(observable[0].lower())
                 hamil_list.append(hamil)
 

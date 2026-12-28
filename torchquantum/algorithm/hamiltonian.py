@@ -64,10 +64,10 @@ def parse_hamiltonian_file(filename: str) -> dict:
                 name, method, n_wires = line.split(" ")
                 hamil_info["name"] = name
                 hamil_info["method"] = method
-                hamil_info["n_wires"] = eval(n_wires)
+                hamil_info["n_wires"] = int(n_wires)
             else:
                 info = line.split(" ")
-                hamil_info["coeffs"].append(eval(info[0]))
+                hamil_info["coeffs"].append(float(info[0]))
 
                 pauli_string = ""
 
@@ -76,7 +76,7 @@ def parse_hamiltonian_file(filename: str) -> dict:
 
                 for observable in info[1:]:
                     assert observable[0].upper() in ["X", "Y", "Z", "I"]    
-                    wires.append(int(eval(observable[1:])))
+                    wires.append(int(observable[1:]))
                     obs.append(observable[0].upper())
 
                 for i in range(hamil_info["n_wires"]):
