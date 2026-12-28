@@ -23,7 +23,10 @@ SOFTWARE.
 """
 
 from torchquantum.algorithm import Hamiltonian
+from torchquantum.algorithm.hamiltonian import parse_hamiltonian_file
+from torchquantum.util import vqe_utils
 import numpy as np
+import pytest
 
 
 def test_hamiltonian():
@@ -223,6 +226,28 @@ def test_hamiltonian():
         ),
     )
     print("hamiltonian test passed!")
+
+
+@pytest.mark.parametrize(
+    "parse", [parse_hamiltonian_file, vqe_utils.parse_hamiltonian_file]
+)
+@pytest.mark.parametrize(
+    "content",
+    [
+        "h2 bk {code}\n-1.05 I0 I1\n",
+        "h2 bk 2\n{code} I0 I1\n",
+        "h2 bk 2\n-1.05 I0 I{code}\n",
+    ],
+)
+def test_hamiltonian_file_is_not_executed(tmp_path, parse, content):
+    marker = tmp_path / "executed"
+    code = f"open({str(marker)!r},'w').write('1')"
+    file = tmp_path / "hamiltonian.txt"
+    file.write_text(content.format(code=code))
+
+    with pytest.raises(ValueError):
+        parse(str(file))
+    assert not marker.exists()
 
 
 if __name__ == "__main__":
